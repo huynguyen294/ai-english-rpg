@@ -1,0 +1,18 @@
+# Local save data & test launcher artifacts
+host/save/
+/save/
+/index.html
+
+# Local working drafts & archived backups
+works/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Environment files
+.env
+.env.*

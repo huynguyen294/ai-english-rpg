@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Learning Game — Host</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      #app-frame {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe
+      id="app-frame"
+      title="English Learning Game"
+      allow="clipboard-write"
+    ></iframe>
+    <script>
+      (function () {
+        // === HOST CONFIG ===
+        // Production UI App URL (override with ?app=... during local dev).
+        var APP_URL = 'https://english-game-ui.huynguyen2942000.workers.dev/';
+        // Gemini Web Canvas inline save payload: { profile: {...}, progress: {...} }
+        // Leave null on Local Disk to auto-fetch ./save/profile.json and ./save/progress.json.
+        var INLINE_DATA = null;
+
+        var frame = document.getElementById('app-frame');
+        if (!frame) {
+          return;
+        }
+
+        function resolveTargetUrl() {
+          var params = new URLSearchParams(window.location.search);
+          var requested = params.get('app');
+          if (requested) {
+            try {
+              var parsed = new URL(requested);
+              var isLocalHttp =
+                parsed.protocol === 'http:' &&
+                (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+              if (parsed.protocol === 'https:' || isLocalHttp) {
+                return parsed.toString();
+              }
+            } catch {
+              // Ignore malformed ?app= and fall back to APP_URL / local dev.
+            }
+          }
+
+          if (typeof APP_URL === 'string' && APP_URL.trim()) {
+            return APP_URL.trim();
+          }
+
+          var defaultHost =
+            window.location.hostname === '127.0.0.1' ? '127.0.0.1' : 'localhost';
+          return 'http://' + defaultHost + ':5173';
+        }
+
+        var targetUrl = resolveTargetUrl();
+        var appOrigin = new URL(targetUrl).origin;
+        frame.src = targetUrl;
+
+        async function readJsonFile(relativePath, fileName) {
+          try {
+            var response = await fetch(relativePath, { cache: 'no-store' });
+            if (response.status === 404) {
+              return { data: null, error: null };
+            }
+            if (!response.ok) {
+              return {
+                data: null,
+                error: {
+                  file: fileName,
+                  reason: 'fetch-error',
+                  message: 'HTTP ' + response.status,
+                },
+              };
+            }
+
+            var raw = await response.text();
+            try {
+              return { data: JSON.parse(raw), error: null };
+            } catch {
+              return {
+                data: null,
+                error: { file: fileName, reason: 'invalid-json' },
+              };
+            }
+          } catch (err) {
+            return {
+              data: null,
+              error: {
+                file: fileName,
+                reason: 'fetch-error',
+                message: err instanceof Error ? err.message : 'Network error',
+              },
+            };
+          }
+        }
+
+        function postSyncPayload(payload) {
+          if (!frame.contentWindow) {
+            return;
+          }
+          frame.contentWindow.postMessage(
+            {
+              type: 'SYNC_DATA',
+              schemaVersion: 2,
+              payload: payload,
+            },
+            appOrigin,
+          );
+        }
+
+        async function syncSaveFiles() {
+          if (!frame.contentWindow) {
+            return;
+          }
+
+          if (INLINE_DATA && typeof INLINE_DATA === 'object') {
+            postSyncPayload({
+              profile:
+                INLINE_DATA.profile !== undefined ? INLINE_DATA.profile : null,
+              progress:
+                INLINE_DATA.progress !== undefined ? INLINE_DATA.progress : null,
+              errors: [],
+            });
+            return;
+          }
+
+          var results = await Promise.all([
+            readJsonFile('./save/profile.json', 'profile.json'),
+            readJsonFile('./save/progress.json', 'progress.json'),
+          ]);
+
+          var errors = [];
+          if (results[0].error) errors.push(results[0].error);
+          if (results[1].error) errors.push(results[1].error);
+
+          postSyncPayload({
+            profile: results[0].data,
+            progress: results[1].data,
+            errors: errors,
+          });
+        }
+
+        frame.addEventListener('load', function () {
+          void syncSaveFiles();
+        });
+
+        window.addEventListener('message', function (event) {
+          if (event.origin !== appOrigin || event.source !== frame.contentWindow) {
+            return;
+          }
+          if (!event.data || typeof event.data !== 'object') {
+            return;
+          }
+          if (
+            event.data.type === 'APP_READY' ||
+            event.data.type === 'REQUEST_SYNC'
+          ) {
+            void syncSaveFiles();
+          }
+        });
+
+        window.addEventListener('focus', function () {
+          if (!INLINE_DATA) {
+            void syncSaveFiles();
+          }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !INLINE_DATA) {
+            void syncSaveFiles();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

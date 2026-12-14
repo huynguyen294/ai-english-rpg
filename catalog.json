@@ -1,0 +1,120 @@
+{
+  "catalogVersion": 1,
+  "defaultLocale": "en",
+  "locales": ["en", "vi"],
+  "paths": {
+    "overview": "guides/{locale}/overview.md",
+    "npc": "guides/{locale}/maps/{mapId}/npcs/{npcId}.md"
+  },
+  "overview": {
+    "locales": ["en", "vi"]
+  },
+  "maps": [
+    {
+      "mapId": "starter-village",
+      "locales": ["en", "vi"],
+      "name": {
+        "en": "Pine Village",
+        "vi": "Pine Village"
+      },
+      "description": {
+        "en": "A quiet, slow-paced village nestled in the pine woods. Daily life revolves around the notice board, the corner store, a warm timber cafe, and peaceful creekside walks.",
+        "vi": "Một ngôi làng nhỏ yên bình, sống chậm nằm giữa rừng thông. Nhịp sống hằng ngày xoay quanh bảng tin đầu làng, cửa hàng tiện lợi, quán cà phê gỗ ấm cúng và những lối dạo mát ven suối."
+      },
+      "availableMethods": [
+        "storytelling",
+        "translation",
+        "pronunciation",
+        "text-chat",
+        "voice-chat"
+      ],
+      "locations": [
+        {
+          "id": "pine-gate-notice-board",
+          "category": "daily-life",
+          "name": {
+            "en": "Pine Gate Notice Board",
+            "vi": "Bảng Tin Đầu Làng"
+          }
+        },
+        {
+          "id": "pine-mart",
+          "category": "daily-life",
+          "name": {
+            "en": "Pine Mart",
+            "vi": "Cửa Hàng Pine Mart"
+          }
+        },
+        {
+          "id": "pine-cone-cafe",
+          "category": "daily-life",
+          "name": {
+            "en": "Pine Cone Cafe",
+            "vi": "Quán Cà Phê Pine Cone"
+          }
+        },
+        {
+          "id": "pine-parcel-point",
+          "category": "daily-life",
+          "name": {
+            "en": "Pine Parcel Point",
+            "vi": "Trạm Bưu Kiện Đầu Ngõ"
+          }
+        },
+        {
+          "id": "pine-creek-bridge",
+          "category": "scenic",
+          "name": {
+            "en": "Pine Creek Bridge",
+            "vi": "Cầu Gỗ Suối Thông"
+          }
+        },
+        {
+          "id": "lookout-bench",
+          "category": "scenic",
+          "name": {
+            "en": "Lookout Bench",
+            "vi": "Đồi Ngắm Thông"
+          }
+        }
+      ],
+      "npcs": [
+        {
+          "npcId": "henry",
+          "name": "Henry",
+          "role": { "en": "Village Chief", "vi": "Trưởng làng" }
+        },
+        {
+          "npcId": "ben",
+          "name": "Ben",
+          "role": { "en": "Pine Mart Owner", "vi": "Chủ tiệm Pine Mart" }
+        },
+        {
+          "npcId": "mia",
+          "name": "Mia",
+          "role": { "en": "Pine Cone Cafe Owner", "vi": "Chủ quán Pine Cone Cafe" }
+        },
+        {
+          "npcId": "max",
+          "name": "Max",
+          "role": { "en": "Barista", "vi": "Nhân viên pha chế" }
+        },
+        {
+          "npcId": "lily",
+          "name": "Lily",
+          "role": { "en": "Server & Cashier", "vi": "Phục vụ & Thu ngân" }
+        },
+        {
+          "npcId": "leo",
+          "name": "Leo",
+          "role": { "en": "Parcel Courier", "vi": "Nhân viên giao nhận" }
+        },
+        {
+          "npcId": "martha",
+          "name": "Martha",
+          "role": { "en": "Creek Bridge Resident", "vi": "Cư dân bên Cầu Gỗ" }
+        }
+      ]
+    }
+  ]
+}
